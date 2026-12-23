@@ -1,0 +1,7 @@
+name,email,company,invoice_no,amount,due_date
+Ayesha Khan,ayesha@brightstudio.example.com,Bright Studio,INV-1042,"Rs. 45,000",5 Jan 2027
+Bilal Ahmed,bilal@northpeak.example.com,NorthPeak Traders,INV-1043,"Rs. 78,500",7 Jan 2027
+Sara Malik,sara@lumenlabs.example.com,Lumen Labs,INV-1044,"Rs. 32,000",9 Jan 2027
+Ayesha Khan,ayesha@brightstudio.example.com,Bright Studio,INV-1042,"Rs. 45,000",5 Jan 2027
+Omar Farooq,omar-at-cedarworks.example.com,CedarWorks,INV-1045,"Rs. 51,250",10 Jan 2027
+Hina Tariq,hina@fernandco.example.com,Fern & Co,INV-1046,"Rs. 19,900",12 Jan 2027
