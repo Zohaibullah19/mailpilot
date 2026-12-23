@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MailPilot — personal bulk email, safely</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">✈</span>
+    <div><h1>MailPilot</h1><p>Personal bulk email from your own SMTP — with a dry run first</p></div>
+  </div>
+  <div class="badges">
+    {% if demo_mode %}<span class="badge warn">Public demo · dry-run only</span>
+    {% elif smtp_configured %}<span class="badge ok">SMTP configured</span>
+    {% else %}<span class="badge">SMTP not configured</span>{% endif %}
+  </div>
+</header>
+
+{% if demo_mode %}
+<div class="banner">🛡️ This public demo is <strong>dry-run only</strong> — real sending is hard-disabled on the server.
+Run MailPilot locally with your own SMTP settings in <code>.env</code> to send for real.</div>
+{% endif %}
+
+<main>
+  <section class="card" id="step-contacts">
+    <h2><span class="step">1</span> Contacts</h2>
+    <p class="hint">Upload a CSV or Excel file with <code>name</code>, <code>email</code> and any custom columns
+    (company, invoice, city…). Duplicates and invalid addresses are flagged before anything sends.</p>
+    <div class="row">
+      <label class="upload" id="dropzone">
+        <input type="file" id="picker" accept=".csv,.xlsx,.txt" hidden>
+        <span>📇 Drop contacts file here or click to browse</span>
+        <small>.csv or .xlsx · stays in memory, never stored</small>
+      </label>
+      <button class="btn ghost" id="sampleBtn" type="button">Load sample contacts</button>
+    </div>
+    <div id="contactStats" class="stats" hidden></div>
+    <div class="tablewrap" id="tableWrap" hidden>
+      <table id="contactTable"><thead></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <section class="card" id="step-template">
+    <h2><span class="step">2</span> Message template</h2>
+    <p class="hint">Use placeholders like <code>{{ '{{name}}' }}</code> or <code>{{ '{{company}}' }}</code> — any column works.
+    Click a placeholder chip to insert it. Preview updates live for the selected contact.</p>
+    <div id="chips" class="chips"></div>
+    <label class="field">Subject
+      <input id="subject" type="text" value="Hi {{ '{{name}}' }}, your invoice {{ '{{invoice_no}}' }} is ready">
+    </label>
+    <label class="field">Body
+      <textarea id="body" rows="7">Hi {{ '{{name}}' }},
+
+I hope you're doing well at {{ '{{company}}' }}. Your invoice {{ '{{invoice_no}}' }} for {{ '{{amount}}' }} is ready — payment is due by {{ '{{due_date}}' }}.
+
+Any questions, just reply to this email.
+
+Best regards,
+Zohaib</textarea>
+    </label>
+    <label class="check"><input type="checkbox" id="unsubscribe" checked> Add an unsubscribe line</label>
+    <div class="preview">
+      <div class="preview-head">
+        <strong>Live preview</strong>
+        <span id="previewFor" class="muted">load contacts to preview</span>
+        <span class="spacer"></span>
+        <button class="btn ghost small" id="prevRow" type="button">← Prev</button>
+        <button class="btn ghost small" id="nextRow" type="button">Next →</button>
+      </div>
+      <div class="mail">
+        <div class="mail-subject" id="previewSubject">—</div>
+        <div class="mail-meta" id="previewTo"></div>
+        <pre class="mail-body" id="previewBody">Your personalized email will appear here.</pre>
+      </div>
+      <div id="previewWarn" class="warn-text" hidden></div>
+    </div>
+  </section>
+
+  <section class="card" id="step-send">
+    <h2><span class="step">3</span> Test, dry-run, then send</h2>
+    <div class="grid3">
+      <label class="field">Rate limit — seconds per email
+        <input id="rate" type="number" min="0" step="1" value="5"></label>
+      <label class="field">Daily cap (0 = no cap)
+        <input id="cap" type="number" min="0" step="1" value="200"></label>
+      <label class="field">Send a test to yourself
+        <span class="inline"><input id="testTo" type="email" placeholder="you@example.com">
+        <button class="btn ghost" id="testBtn" type="button">Test send</button></span></label>
+    </div>
+    <div class="row actions">
+      <button class="btn primary" id="dryBtn" type="button">▶ Run dry run (sends nothing)</button>
+      <button class="btn danger" id="sendBtn" type="button" {% if demo_mode %}disabled title="Disabled in demo mode"{% endif %}>
+        Send for real{% if demo_mode %} — disabled in demo{% endif %}</button>
+      <a class="btn ghost" id="reportBtn" hidden>⬇ Download CSV report</a>
+    </div>
+    <div id="sendStats" class="stats" hidden></div>
+    <div class="tablewrap" id="logWrap" hidden>
+      <table id="logTable"><thead><tr><th>Row</th><th>Email</th><th>Status</th><th>Subject</th><th>Detail</th></tr></thead><tbody></tbody></table>
+    </div>
+    <p class="hint">Safety defaults: dry run first, a pause between emails, and a daily cap — so your
+    mailbox doesn't get flagged. SMTP credentials come only from your local <code>.env</code> file.</p>
+  </section>
+</main>
+<footer>Built by Zohaib Ullah — Full-Stack Developer · MIT licensed · Contacts are processed in memory and never stored.</footer>
+<div id="toast" hidden></div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
